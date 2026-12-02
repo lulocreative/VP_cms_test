@@ -179,7 +179,7 @@ function renderBlog() {
     field('Alternative text','alt',current.alt,{max:300}) +
     '<div class="form-footer"><div class="row-actions">' + press('Delete','delete-post','text-button') + (current.status === 'published' ? press('Unpublish','unpublish-post','text-button') : '') + '</div><div class="row-actions"><button type="submit" name="intent" value="save" class="secondary">' + (current.status === 'published' ? 'Save edits' : 'Save draft') + '</button><button type="submit" name="intent" value="publish" class="primary">' + (current.status === 'published' ? 'Publish updates' : 'Publish') + '</button></div></div></form>'
     : '<div class="empty">Select a post to edit, or create a new one.</div>';
-  return heading('Blog','Write drafts and choose which posts appear in your website export.',press('New post','new-post','primary','plus')) +
+  return heading('Blog','Write drafts and choose which posts appear in your downloaded site.',press('New post','new-post','primary','plus')) +
     '<div class="blog-grid"><section class="panel"><div class="panel-head"><h2>All posts</h2><span class="note">' + state.posts.length + '</span></div>' + (rows || '<div class="empty">No posts yet.</div>') + '</section><section class="panel">' + editor + '</section></div>';
 }
 
@@ -263,7 +263,7 @@ function setPageSettings(create) {
 function removePage() {
   const current = page();
   if (current.id === 'home') return;
-  confirmAction('Delete page?', '“' + current.name + '” will be removed from your workspace and your next export.', 'Delete page', () => {
+  confirmAction('Delete page?', '“' + current.name + '” will be removed from your workspace and your next site download.', 'Delete page', () => {
     state.pages = state.pages.filter(item => item.id !== current.id);
     for (const item of state.pages) if (item.buttonLink === current.id) item.buttonLink = 'home';
     pageId = 'home';
@@ -373,14 +373,14 @@ function savePost(event) {
   postDirty = false;
   persist();
   render();
-  notify(publish ? 'Post will appear in your next website export.' : 'Post edits saved.');
+  notify(publish ? 'Post will appear in your next site download.' : 'Post edits saved.');
 }
 
 function changePublication(remove) {
   const current = post();
   if (!current) return;
   const label = remove ? 'Delete post' : 'Unpublish post';
-  confirmAction(label + '?', (remove ? 'The post will be deleted from your workspace and removed from your next export.' : 'Your next export will leave this post out. Its saved content will become a draft.') + (postDirty ? ' Unsaved edits will be discarded.' : ''), label, () => {
+  confirmAction(label + '?', (remove ? 'The post will be deleted from your workspace and removed from your next site download.' : 'Your next site download will leave this post out. Its saved content will become a draft.') + (postDirty ? ' Unsaved edits will be discarded.' : ''), label, () => {
     if (remove) {
       state.posts = state.posts.filter(item => item.id !== current.id);
       postId = state.posts[0]?.id ?? '';
@@ -398,7 +398,7 @@ function openBackup() {
 }
 
 function restoreBackup() {
-  showDialog('Restore workspace','<form id="restore-form"><p>Restoring replaces this browser’s current workspace, including unsaved post edits.</p><label class="field" style="margin-top:13px"><span>Folio backup file</span><input required type="file" name="backup" accept=".json,application/json"></label><div class="row-actions">' + cancel() + '<button class="danger" type="submit">Replace workspace</button></div></form>');
+  showDialog('Restore workspace','<form id="restore-form"><p>Restoring replaces this browser’s current workspace, including unsaved post edits.</p><label class="field" style="margin-top:13px"><span>VP CMS backup file</span><input required type="file" name="backup" accept=".json,application/json"></label><div class="row-actions">' + cancel() + '<button class="danger" type="submit">Replace workspace</button></div></form>');
   $('#restore-form').onsubmit = async event => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -416,7 +416,7 @@ function restoreBackup() {
       render();
       notify('Workspace restored.');
     } catch (error) {
-      notify(error instanceof SyntaxError ? 'Choose a valid Folio workspace backup.' : error.message);
+      notify(error instanceof SyntaxError ? 'Choose a valid VP CMS workspace backup.' : error.message);
       controls.forEach(control => { control.disabled = false; });
     }
   };
@@ -478,7 +478,7 @@ const actions = {
   'restore-backup': restoreBackup,
   'download-backup': () => {
     const backup = JSON.stringify({ version:1,state });
-    download(new Blob([backup], {type:'application/json'}), 'folio-workspace.json');
+    download(new Blob([backup], {type:'application/json'}), 'vp-cms-workspace.json');
     dialog.close();
     notify('Workspace backup downloaded.');
   },
@@ -542,7 +542,7 @@ main.addEventListener('input', event => {
 
 $('#backup').innerHTML = icon('backup') + '<span>Workspace backup</span>';
 $('#backup').onclick = openBackup;
-$('#export').innerHTML = icon('export') + '<span>Export website</span>';
+$('#export').innerHTML = icon('export') + '<span>Download site</span>';
 $('#export').onclick = async event => {
   const button = event.currentTarget;
   button.disabled = true;
@@ -550,7 +550,7 @@ $('#export').onclick = async event => {
     const snapshot = structuredClone(state);
     const archive = await exportSite(snapshot);
     download(archive, (slugify(snapshot.theme.siteName) || 'website') + '.zip');
-    notify('Website exported.' + (postDirty ? ' Save and publish your post edits to include them.' : ' Unzip it to find your static site files.'));
+    notify('Site downloaded.' + (postDirty ? ' Save and publish your post edits to include them.' : ' Unzip it to find your static site files.'));
   } catch (error) { notify(error.message); }
   finally { button.disabled = false; }
 };
@@ -570,5 +570,5 @@ try {
   status.textContent = 'Storage unavailable';
   $('#export').disabled = true;
   $('#backup').disabled = true;
-  main.innerHTML = '<div class="panel empty">Folio could not open browser storage. Enable site storage and reload to edit your website.</div>';
+  main.innerHTML = '<div class="panel empty">VP CMS could not open browser storage. Enable site storage and reload to edit your website.</div>';
 }

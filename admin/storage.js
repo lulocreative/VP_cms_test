@@ -163,7 +163,7 @@ const copyFields = (item, fields) => Object.fromEntries(fields.map(field => [fie
 export function parseBackup(text) {
   const backup = JSON.parse(text);
   const state = backup?.state;
-  const invalid = () => { throw new Error('Choose a valid Folio workspace backup.'); };
+  const invalid = () => { throw new Error('Choose a valid VP CMS workspace backup.'); };
   const validText = (item, fields) => item && fields.every(field => typeof item[field] === 'string' && item[field].length <= 60000) && idPattern.test(item.id);
   const unique = (items, field) => new Set(items.map(item => item[field])).size === items.length;
   const validSlug = (slug) => Boolean(slug && slugify(slug) === slug);
