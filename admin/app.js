@@ -455,17 +455,14 @@ const liveSite = () => new URL('../', location.href).href;
 
 function publishSettings(thenPublish) {
   const settings = loadPublishSettings();
-  showDialog('GitHub publishing', '<form id="publish-settings-form"><p class="note" style="margin-bottom:13px">Publishing commits the website files to GitHub. GitHub Pages then updates the live site. The token is saved in this browser only.</p>' +
-    field('Repository','repo',settings.repo,{max:140,required:true,hint:'owner/name'}) +
-    field('Branch','branch',settings.branch,{max:100,required:true}) +
+  showDialog('GitHub publishing', '<form id="publish-settings-form"><p class="note" style="margin-bottom:13px">Paste your GitHub access token once to publish from this browser. It is saved in this browser only.</p>' +
     '<label class="field"><span>Access token</span><input name="token" type="password" autocomplete="off" placeholder="' + (settings.token ? 'Saved. Leave blank to keep it' : 'github_pat_…') + '"' + (settings.token ? '' : ' required') + ' aria-describedby="hint-token"><small id="hint-token">Create a fine-grained token on GitHub (Settings → Developer settings → Personal access tokens) with access to only this repository and Contents: Read and write.</small></label>' +
     '<div class="row-actions">' + (settings.token ? press('Forget token','forget-token','text-button') : '') + cancel() + '<button class="primary" type="submit">' + (thenPublish ? 'Save & publish' : 'Save') + '</button></div></form>');
   $('#publish-settings-form').onsubmit = event => {
     event.preventDefault();
     const form = event.currentTarget;
-    const next = { repo: form.elements.repo.value.trim(), branch: form.elements.branch.value.trim(), token: form.elements.token.value.trim() || settings.token };
-    if (!/^[\w.-]+\/[\w.-]+$/.test(next.repo)) { notify('Enter the repository as owner/name.'); return; }
-    if (!next.branch || !next.token) { notify('Enter a branch and an access token.'); return; }
+    const next = { repo: settings.repo, branch: settings.branch, token: form.elements.token.value.trim() || settings.token };
+    if (!next.token) { notify('Paste your GitHub access token.'); return; }
     if (!savePublishSettings(next)) notify('This browser could not save the settings, so they last until you close the page.');
     sessionSettings = next;
     if (thenPublish) confirmPublish();
@@ -479,7 +476,7 @@ const currentSettings = () => sessionSettings ?? loadPublishSettings();
 function confirmPublish() {
   const settings = currentSettings();
   if (!settings.token) { publishSettings(true); return; }
-  showDialog('Publish the website?', '<p>Your pages, published blog posts, styles and images will go live at <a href="' + esc(liveSite()) + '" target="_blank" rel="noopener">' + esc(liveSite()) + '</a> in about a minute.' + (postDirty ? ' Unsaved post edits are not included.' : '') + '</p><p class="note" style="margin-top:9px">Publishing to ' + esc(settings.repo) + ' · ' + esc(settings.branch) + '</p><div class="row-actions">' +
+  showDialog('Publish the website?', '<p>Your pages, published blog posts, styles and images will go live at <a href="' + esc(liveSite()) + '" target="_blank" rel="noopener">' + esc(liveSite()) + '</a> in about a minute.' + (postDirty ? ' Unsaved post edits are not included.' : '') + '</p><div class="row-actions">' +
     press('GitHub settings','publish-settings','text-button') + cancel() + press('Publish','run-publish','primary','publish') + '</div>');
 }
 
