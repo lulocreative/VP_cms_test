@@ -205,7 +205,6 @@ const renderers = {pages:renderPages,media:renderMedia,blog:renderBlog,styles:re
 
 function updateSiteLabel() {
   $('#site-label').textContent = state.theme.siteName || 'Untitled site';
-  $('.project-mark').textContent = (state.theme.siteName.trim()[0] ?? 'F').toUpperCase();
 }
 
 function render() {
