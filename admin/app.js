@@ -560,6 +560,41 @@ window.addEventListener('beforeunload', event => {
   event.returnValue = '';
 });
 
+const GATE_HASH = '38f57e0229a8c75cb187ddb0ecf1e631c93bfd674db7fa2eab700538a51a8ead';
+const GATE_KEY = 'vp-cms-unlocked';
+
+async function sha256(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function unlock() {
+  const gate = $('#gate');
+  const shell = $('.shell');
+  try {
+    if (sessionStorage.getItem(GATE_KEY) === GATE_HASH) { gate.remove(); return Promise.resolve(); }
+  } catch {}
+  shell.inert = true;
+  $('#gate-password').focus();
+  return new Promise(resolve => {
+    $('#gate-form').onsubmit = async event => {
+      event.preventDefault();
+      const input = $('#gate-password');
+      if (await sha256(input.value) !== GATE_HASH) {
+        $('#gate-error').textContent = 'That password is not correct.';
+        input.select();
+        return;
+      }
+      try { sessionStorage.setItem(GATE_KEY, GATE_HASH); } catch {}
+      gate.remove();
+      shell.inert = false;
+      resolve();
+    };
+  });
+}
+
+await unlock();
+
 try {
   database = await openWorkspace();
   ({state, revision} = await readWorkspace(database));
