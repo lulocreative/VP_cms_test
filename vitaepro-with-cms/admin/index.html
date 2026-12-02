@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f6f2">
+<meta name="description" content="Edit pages, images, blog posts and styles, then export a static website.">
+<title>Folio CMS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23384735'/%3E%3Cpath d='M12 27V13h16M12 20h11' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="admin.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>Folio<span>.</span></strong><small>CMS</small></div>
+    <div class="project"><span class="project-mark" aria-hidden="true">V</span><div><strong id="site-label">VitaePro</strong><small>Static website</small></div></div>
+    <nav aria-label="CMS sections" id="navigation"></nav>
+    <div class="side-footer"><button id="backup" class="nav-button"></button><div class="local"><i></i> Browser workspace</div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb"><span>Workspace</span><b aria-hidden="true">/</b><strong id="breadcrumb">Pages</strong></div>
+      <div class="actions"><span id="save-status" role="status">Loading…</span><button id="export" class="primary">Export website</button></div>
+    </header>
+    <main id="main"></main>
+  </div>
+</div>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
