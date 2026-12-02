@@ -23,7 +23,7 @@ export const seed = {
   media: [
     ...landingMedia,
   ],
-  theme: { siteName: 'VitaePro', headingFont: 'Original', bodyFont: 'Original', background: '#fffaf4', text: '#202020', brand: '#145667', accent: '#dffb0a', buttonText: '#095c62', radius: 80, bodySize: 16, buttonStyle: 'solid' },
+  theme: { siteName: 'VitaePro', headingFont: 'Original', bodyFont: 'Original', background: '#fffaf4', text: '#1d1d1d', brand: '#006878', accent: '#d2ee00', buttonText: '#006878', radius: 80, bodySize: 16, buttonStyle: 'solid' },
 };
 const sampleArticle = {...seed.posts[0]};
 delete sampleArticle.status;

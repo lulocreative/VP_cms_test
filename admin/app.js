@@ -252,8 +252,29 @@ function renderBlog() {
     '<div class="blog-grid"><section class="panel"><div class="panel-head"><h2>All posts</h2><span class="note">' + state.posts.length + '</span></div>' + (rows || '<div class="empty">No posts yet.</div>') + '</section><section class="panel">' + editor + '</section></div>';
 }
 
+// The VitaePro brand palette. Each color setting offers only the brand
+// colors that work in that role, so the site always stays on brand.
+const brandColors = {
+  '#007d8f':'Primary teal', '#a8dadb':'Light teal', '#006878':'Deep teal',
+  '#d2f1c4':'Soft green', '#f7ead6':'Cream', '#4d9c5d':'Green', '#4e220f':'Brown',
+  '#d2ee00':'Lime (CTA)', '#00ffb7':'Mint (CTA)',
+  '#ddf4d2':'Pale green', '#f4fbf0':'Mist green', '#fffaf4':'Warm white',
+  '#333333':'Soft black', '#1d1d1d':'Saturated black', '#0c212a':'Cold black',
+  '#ffffff':'Bright white', '#fbfbfb':'Off white', '#f2f2f2':'Light gray',
+};
+const colorRoles = {
+  background: ['#fffaf4','#ffffff','#fbfbfb','#f2f2f2','#f4fbf0','#ddf4d2','#d2f1c4','#f7ead6','#a8dadb'],
+  text: ['#1d1d1d','#333333','#0c212a','#006878','#4e220f'],
+  brand: ['#006878','#007d8f','#0c212a','#4d9c5d','#4e220f','#333333'],
+  accent: ['#d2ee00','#00ffb7','#007d8f','#006878','#4d9c5d','#a8dadb','#ffffff'],
+  buttonText: ['#006878','#0c212a','#1d1d1d','#007d8f','#4e220f','#ffffff'],
+};
+const colorLabel = value => brandColors[value.toLowerCase()] ? brandColors[value.toLowerCase()] + ' · ' + value.toUpperCase() : 'Not a brand color · ' + value.toUpperCase() + '. Pick one above';
+
 function colorField(label,name,value) {
-  return '<label class="field"><span>' + label + '</span><span class="color-input"><input type="color" name="' + name + '" value="' + esc(value) + '"><output>' + esc(value.toUpperCase()) + '</output></span></label>';
+  const current = value.toLowerCase();
+  const swatches = colorRoles[name].map(color => '<label class="swatch" title="' + esc(brandColors[color] + ' ' + color.toUpperCase()) + '"><input type="radio" name="' + name + '" value="' + color + '"' + (color === current ? ' checked' : '') + ' aria-label="' + esc(brandColors[color]) + '"><span style="background:' + color + '"></span></label>').join('');
+  return '<fieldset class="field swatch-field"><legend>' + label + '</legend><div class="swatches">' + swatches + '</div><output class="swatch-name' + (brandColors[current] ? '' : ' off-brand') + '">' + esc(colorLabel(value)) + '</output></fieldset>';
 }
 
 function renderStyles() {
@@ -264,8 +285,8 @@ function renderStyles() {
     field('Website name','siteName',theme.siteName,{max:100}) +
     '</fieldset><fieldset><h3>Typography</h3>' + field('Heading font','headingFont',theme.headingFont,{choices:fontOptions}) + field('Body font','bodyFont',theme.bodyFont,{choices:fontOptions}) +
     field('Body text size (px)','bodySize',theme.bodySize,{type:'number',min:14,limit:24}) +
-    '</fieldset><fieldset><h3>Colors</h3><div class="two">' + colorField('Background','background',theme.background) + colorField('Text','text',theme.text) + '</div>' + colorField('Brand color','brand',theme.brand) + '</fieldset>' +
-    '<fieldset><h3>Buttons</h3><div class="two">' + colorField('Button color','accent',theme.accent) + colorField('Button text','buttonText',theme.buttonText) + '</div>' +
+    '</fieldset><fieldset><h3>Colors</h3><p class="note" style="margin-bottom:12px">Only VitaePro brand colors are available.</p>' + colorField('Background','background',theme.background) + colorField('Text','text',theme.text) + colorField('Brand color','brand',theme.brand) + '</fieldset>' +
+    '<fieldset><h3>Buttons</h3>' + colorField('Button color','accent',theme.accent) + colorField('Button text','buttonText',theme.buttonText) +
     field('Button treatment','buttonStyle',theme.buttonStyle,{choices:[['solid','Solid'],['outline','Outline']]}) + field('Corner radius (px)','radius',theme.radius,{type:'number',min:0,limit:80}) +
     '</fieldset></form></section>' + previewPanel() + '</div>';
 }
@@ -677,7 +698,11 @@ main.addEventListener('input', event => {
   } else if (input.form?.id === 'theme-editor' && Object.hasOwn(state.theme,input.name)) {
     if (input.type === 'number' && (!input.validity.valid || !input.value)) return;
     state.theme[input.name] = input.type === 'number' ? input.valueAsNumber : input.value;
-    if (input.type === 'color') input.nextElementSibling.value = input.value.toUpperCase();
+    if (input.type === 'radio') {
+      const output = input.closest('.swatch-field').querySelector('output');
+      output.value = colorLabel(input.value);
+      output.classList.remove('off-brand');
+    }
     updateSiteLabel();
   } else return;
   editKey = input.form.id + ':' + input.name;
