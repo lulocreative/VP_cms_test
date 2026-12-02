@@ -560,7 +560,7 @@ window.addEventListener('beforeunload', event => {
   event.returnValue = '';
 });
 
-const GATE_HASH = '38f57e0229a8c75cb187ddb0ecf1e631c93bfd674db7fa2eab700538a51a8ead';
+const GATE_HASH = 'c1d76946555f8c29f8e5bf97a432e8b63f2622090334500c1a3d24d0de9e521c';
 const GATE_KEY = 'vp-cms-unlocked';
 
 async function sha256(text) {
