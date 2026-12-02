@@ -23,7 +23,7 @@ img { display: block; width: 100%; }
 p, h1, h2, h3 { margin: 0; }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; }
 h1, h2 { line-height: 1.03; letter-spacing: -.032em; }
-h1 em, h2 em { font-style: italic; }
+h1 em, h2 em { font-style: normal; }
 h3 { font-size: clamp(1.65rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -.025em; }
 .wrap { width: min(100% - 120px, 1260px); margin-inline: auto; }
 .section { padding-block: clamp(64px, 8vw, 118px); }
@@ -268,3 +268,5 @@ dialog::backdrop { background: #0b170fb0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* Eyebrows are hidden on the landing page. */
+.eyebrow, .hero-kicker { display: none; }

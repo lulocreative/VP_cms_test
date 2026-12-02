@@ -21,7 +21,7 @@
       <nav id="navigation" aria-label="Main">
         <a href="#routine">The routine</a><a href="#science">The science</a><a href="#stories">Stories</a><a href="#faq">FAQ</a>
       <a href="blog.html">Blog</a></nav>
-      <div class="nav-actions"><button class="cart-button" type="button" data-open-cart aria-label="Open bag"><span>Bag</span><span id="bag-count">0</span></button><a class="button dark nav-shop" href="#shop">Explore VitaePro</a></div>
+      <div class="nav-actions"><a class="button dark nav-shop" href="#shop">Explore VitaePro</a></div>
     </div>
   </header>
   <main id="main">
@@ -120,8 +120,7 @@
             <label><input type="radio" name="plan" value="once" checked><span>One-time purchase</span><strong>kr 399</strong></label>
             <label><input type="radio" name="plan" value="monthly"><span>Monthly delivery</span><strong>kr 329</strong></label>
           </fieldset>
-          <button class="button dark add" type="button" id="add-to-bag">Add to demo bag</button>
-          <p class="fine">Example pricing. Demo checkout.</p>
+          <p class="fine">Example pricing.</p>
         </div>
       </div>
     </section>
@@ -131,7 +130,7 @@
       <div class="faq-list">
         <details><summary>What is VitaePro Daily?</summary><p>It’s the sample product in this storefront concept. The final page can include the product’s verified formula, directions, and label.</p></details>
         <details><summary>How does monthly delivery work?</summary><p>The demo lets you compare a single purchase with a monthly delivery option. The actual schedule, pricing, and terms will come from the final offer.</p></details>
-        <details><summary>Can I place an order here?</summary><p>This prototype lets you try the shopping flow through the demo bag. Orders and payments are disabled.</p></details>
+        <details><summary>Can I place an order here?</summary><p>Not yet. Orders and payments aren’t available in this prototype.</p></details>
         <details><summary>Where do I find ingredients and directions?</summary><p>Visit <a href="#science">Ingredients and research</a> for the prototype’s ingredient and label section.</p></details>
       </div>
     </section>
@@ -142,10 +141,5 @@
     <nav aria-label="Footer"><a href="#routine">The routine</a><a href="#science">The science</a><a href="#stories">Stories</a><a href="#faq">FAQ</a><a href="blog.html">Blog</a><span class="cms-extra-pages"></span></nav>
   </div></footer>
 
-  <dialog id="bag" aria-labelledby="bag-title"><div class="bag-layout">
-    <div class="bag-head"><h2 id="bag-title">Your bag</h2><form method="dialog"><button class="bag-close" aria-label="Close bag">×</button></form></div>
-    <div id="bag-items" class="bag-items"></div>
-    <div class="bag-footer"><p id="bag-total" hidden></p><button class="button dark" id="demo-checkout" type="button" hidden>Preview checkout</button><p id="checkout-message" class="fine" role="status"></p></div>
-  </div></dialog>
 <script id="cms-topics" type="application/json">{"morning":{"label":"Morning","title":"Start with something familiar.","text":"Make a little time for breakfast, a glass of water, or a quiet cup of coffee before the rest of the day begins.","image":"media/morning.webp","alt":"A cup of coffee on a breakfast table"},"movement":{"label":"Movement","title":"Find a little time outside.","text":"A walk after lunch or a longer route home can give you a change of scenery and a few minutes to yourself.","image":"media/movement.webp","alt":"A trail through a mountain landscape"},"downtime":{"label":"Downtime","title":"Give the day a softer ending.","text":"Put the phone away, open a book, or take in the last of the daylight before you call it a day.","image":"media/landscape.webp","alt":"Mountains reflected in a still lake"}}</script></body>
 </html>

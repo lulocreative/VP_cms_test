@@ -126,7 +126,7 @@ function renderLandingEditor() {
         '<button type="button" class="secondary" data-action="replace-image" data-field="' + key + '">' + icon('upload') + 'Upload & replace</button></div>';
     }
     if (kind === 'paragraph' || kind === 'guide') return field(label,key,value,{rows:3,max:6000,hint:kind === 'guide' ? 'Put the link text in square brackets.' : undefined});
-    if (kind === 'headline') return field(label,key,value,{max:250,hint:'Text after | appears in italics.'});
+    if (kind === 'headline') return field(label,key,value,{max:250,hint:'Text after | appears in the accent color.'});
     if (kind === 'price') return field(label,key,value,{type:'number',min:0,limit:9999999});
     return field(label,key,value,{max:key.endsWith('Alt') ? 300 : 180});
   }).join('');
