@@ -1,0 +1,23 @@
+name: reorganize
+on:
+  push:
+    paths: ['.github/workflows/reorganize.yml']
+permissions:
+  contents: write
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move vitaepro-with-cms to repo root
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q -r --ignore-unmatch index.html blog.html styles.css README.md admin blog media reference
+          shopt -s dotglob
+          git mv vitaepro-with-cms/* .
+          git rm -q -r vitaepro-test-export
+          git rm -q .github/workflows/reorganize.yml
+          git commit -m "Move site to repo root"
+          git push
