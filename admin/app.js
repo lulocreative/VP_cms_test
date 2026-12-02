@@ -477,7 +477,7 @@ function confirmPublish() {
   const settings = currentSettings();
   if (!settings.token) { publishSettings(true); return; }
   showDialog('Publish the website?', '<p>Your pages, published blog posts, styles and images will go live at <a href="' + esc(liveSite()) + '" target="_blank" rel="noopener">' + esc(liveSite()) + '</a> in about a minute.' + (postDirty ? ' Unsaved post edits are not included.' : '') + '</p><div class="row-actions">' +
-    press('GitHub settings','publish-settings','text-button') + cancel() + press('Publish','run-publish','primary','publish') + '</div>');
+    cancel() + press('Publish','run-publish','primary','publish') + '</div>');
 }
 
 async function runPublish() {
