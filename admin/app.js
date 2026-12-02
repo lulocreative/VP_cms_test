@@ -1,6 +1,6 @@
 import { groups as landingGroups, landingImageKeys } from './reference/render.js';
 import { dateLabel, esc, fonts, published, renderSite, seed, slugify } from './site.js';
-import { download, exportSite, fileSize, openWorkspace, optimizeImage, parseBackup, readWorkspace, saveWorkspace, siteFiles } from './storage.js';
+import { download, fileSize, openWorkspace, optimizeImage, parseBackup, readWorkspace, saveWorkspace, siteFiles } from './storage.js';
 import { loadPublishSettings, publishSite, savePublishSettings } from './publish.js';
 
 const icons = {
@@ -248,7 +248,7 @@ function renderBlog() {
     field('Alternative text','alt',current.alt,{max:300}) +
     '<div class="form-footer"><div class="row-actions">' + press('Delete','delete-post','text-button') + (current.status === 'published' ? press('Unpublish','unpublish-post','text-button') : '') + '</div><div class="row-actions"><button type="submit" name="intent" value="save" class="secondary">' + (current.status === 'published' ? 'Save edits' : 'Save draft') + '</button><button type="submit" name="intent" value="publish" class="primary">' + (current.status === 'published' ? 'Publish updates' : 'Publish') + '</button></div></div></form>'
     : '<div class="empty">Select a post to edit, or create a new one.</div>';
-  return heading('Blog','Write drafts and choose which posts appear in your downloaded site.',press('New post','new-post','primary','plus')) +
+  return heading('Blog','Write drafts and choose which posts appear on the live site.',press('New post','new-post','primary','plus')) +
     '<div class="blog-grid"><section class="panel"><div class="panel-head"><h2>All posts</h2><span class="note">' + state.posts.length + '</span></div>' + (rows || '<div class="empty">No posts yet.</div>') + '</section><section class="panel">' + editor + '</section></div>';
 }
 
@@ -355,7 +355,7 @@ function setPageSettings(create) {
 function removePage() {
   const current = page();
   if (current.id === 'home') return;
-  confirmAction('Delete page?', '“' + current.name + '” will be removed from your workspace and your next site download.', 'Delete page', () => {
+  confirmAction('Delete page?', '“' + current.name + '” will be removed from your workspace and from the site the next time you publish.', 'Delete page', () => {
     state.pages = state.pages.filter(item => item.id !== current.id);
     for (const item of state.pages) if (item.buttonLink === current.id) item.buttonLink = 'home';
     pageId = 'home';
@@ -465,14 +465,14 @@ function savePost(event) {
   postDirty = false;
   persist();
   render();
-  notify(publish ? 'Post will appear in your next site download.' : 'Post edits saved.');
+  notify(publish ? 'Post will go live the next time you publish.' : 'Post edits saved.');
 }
 
 function changePublication(remove) {
   const current = post();
   if (!current) return;
   const label = remove ? 'Delete post' : 'Unpublish post';
-  confirmAction(label + '?', (remove ? 'The post will be deleted from your workspace and removed from your next site download.' : 'Your next site download will leave this post out. Its saved content will become a draft.') + (postDirty ? ' Unsaved edits will be discarded.' : ''), label, () => {
+  confirmAction(label + '?', (remove ? 'The post will be deleted from your workspace and removed from the site the next time you publish.' : 'The next publish will leave this post out. Its saved content will become a draft.') + (postDirty ? ' Unsaved edits will be discarded.' : ''), label, () => {
     if (remove) {
       state.posts = state.posts.filter(item => item.id !== current.id);
       postId = state.posts[0]?.id ?? '';
@@ -712,24 +712,12 @@ main.addEventListener('input', event => {
 
 $('#backup').innerHTML = icon('backup') + '<span>Workspace backup</span>';
 $('#backup').onclick = openBackup;
-$('#export').innerHTML = icon('export') + '<span>Download site</span>';
 $('#publish').innerHTML = icon('publish') + '<span>Publish</span>';
 $('#undo').innerHTML = icon('undo');
 $('#redo').innerHTML = icon('redo');
 $('#undo').onclick = undo;
 $('#redo').onclick = redo;
 $('#publish').onclick = confirmPublish;
-$('#export').onclick = async event => {
-  const button = event.currentTarget;
-  button.disabled = true;
-  try {
-    const snapshot = structuredClone(state);
-    const archive = await exportSite(snapshot);
-    download(archive, (slugify(snapshot.theme.siteName) || 'website') + '.zip');
-    notify('Site downloaded.' + (postDirty ? ' Save and publish your post edits to include them.' : ' Unzip it to find your static site files.'));
-  } catch (error) { notify(error.message); }
-  finally { button.disabled = false; }
-};
 
 window.addEventListener('beforeunload', event => {
   if (!pending && !saveError && !postDirty && !uploadBusy) return;
@@ -780,7 +768,6 @@ try {
   render();
 } catch {
   status.textContent = 'Storage unavailable';
-  $('#export').disabled = true;
   $('#publish').disabled = true;
   $('#backup').disabled = true;
   main.innerHTML = '<div class="panel empty">VP CMS could not open browser storage. Enable site storage and reload to edit your website.</div>';
