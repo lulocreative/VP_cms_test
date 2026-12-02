@@ -1,13 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VP</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An editable wellness storefront concept for VitaePro.">
+  <meta name="theme-color" content="#145667">
+  <title>VitaePro | Make more of every day.</title>
+  <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+  <link rel="stylesheet" href="https://use.typekit.net/mhi2dzp.css?display=swap">
+  <link rel="stylesheet" href="reference/styles.css">
+  <script src="reference/landing.js" defer></script>
+<style>:root{--paper:#fffaf4;--ink:#202020;--teal-deep:#145667;--lime:#dffb0a;--cta-ink:#095c62;--display:"magister", Georgia, serif;--sans:"stratos", "DM Sans", Arial, sans-serif}body{font-size:16px}.button{font-family:var(--sans);border-radius:80px}.cms-extra-pages{display:contents}.cms-extra-pages:empty{display:none}img[hidden]{display:none}</style></head>
 <body>
-  <header><h1>VP</h1><nav><a href="index.html">Home</a> <a href="blog.html">Blog</a></nav></header>
-  <main><p>Website coming soon.</p></main>
-</body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="announcement"><a href="#shop">Explore the VitaePro Daily concept</a></div>
+  <header class="header">
+    <div class="wrap nav">
+      <a class="brand" href="#" aria-label="VitaePro home"><img src="reference/assets/vitaepro/logo-white.svg" alt="" width="161" height="36"></a>
+      <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+      <nav id="navigation" aria-label="Main">
+        <a href="#routine">The routine</a><a href="#science">The science</a><a href="#stories">Stories</a><a href="#faq">FAQ</a>
+      <a href="blog.html">Blog</a></nav>
+      <div class="nav-actions"><button class="cart-button" type="button" data-open-cart aria-label="Open bag"><span>Bag</span><span id="bag-count">0</span></button><a class="button dark nav-shop" href="#shop">Explore VitaePro</a></div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div class="hero-content">
+          <p class="hero-kicker">Everyday wellness</p>
+          <h1 id="hero-title">Make more of<br><em>every day.</em></h1>
+          <p>A simple daily routine for the mornings, the miles, and everything in between.</p>
+          <div class="actions"><a class="button lime" href="#shop">Explore VitaePro</a><a class="button outline-light" href="#routine">See the routine</a></div>
+        </div>
+        <div class="hero-portrait"><img src="media/pack.webp" alt="A hand holding a VitaePro pack" fetchpriority="high"></div>
+      </div>
+    </section>
+
+    <aside class="ticker" aria-label="Wellness topics">
+      <div class="ticker-window" id="wellness-ticker">
+        <div class="ticker-track">
+          <ul class="ticker-list" role="list">
+            <li>Morning <span>Daily</span></li>
+            <li>Movement <span>Outdoors</span></li>
+            <li>Downtime <span>Rest</span></li>
+            <li>Ingredients <span>Formula</span></li>
+            <li>Research <span>Library</span></li>
+            <li>Stories <span>Journal</span></li>
+          </ul>
+        </div>
+      </div>
+      <button class="ticker-toggle" type="button" aria-label="Pause ticker" aria-controls="wellness-ticker" hidden></button>
+    </aside>
+
+    <section class="wrap section routine" id="routine">
+      <div class="section-head">
+        <div><p class="eyebrow">The routine</p><h2>Wellness in <em>your routine.</em></h2></div>
+        <p>Wellness looks different from one day to the next. Start with the moments that matter to you.</p>
+      </div>
+      <div class="tablist" role="tablist" aria-label="Daily routines">
+        <button id="tab-morning" type="button" role="tab" aria-controls="routine-panel" aria-selected="true" data-topic="morning">Morning</button>
+        <button id="tab-movement" type="button" role="tab" aria-controls="routine-panel" aria-selected="false" tabindex="-1" data-topic="movement">Movement</button>
+        <button id="tab-downtime" type="button" role="tab" aria-controls="routine-panel" aria-selected="false" tabindex="-1" data-topic="downtime">Downtime</button>
+      </div>
+      <div class="routine-panel" role="tabpanel" id="routine-panel" aria-labelledby="tab-morning" tabindex="0">
+        <img id="routine-image" src="media/morning.webp" alt="A cup of coffee on a breakfast table" loading="lazy">
+        <div class="routine-copy"><p class="eyebrow" id="routine-label">Morning</p><h3 id="routine-title">Start with something familiar.</h3><p id="routine-text">Make a little time for breakfast, a glass of water, or a quiet cup of coffee before the rest of the day begins.</p></div>
+      </div>
+    </section>
+
+    <section class="science" id="science">
+      <div class="wrap section science-inner">
+        <div>
+          <div class="brand-label"><span class="brand-icon"><img src="reference/assets/vitaepro/science-icon.svg" alt="" width="17" height="39"></span><p class="eyebrow">Ingredients &amp; research</p></div>
+          <h2>The science <em>behind it.</em></h2><p>Explore the formula, the reasoning behind it, and how to read the label.</p>
+        </div>
+        <figure class="science-art">
+          <div class="science-photo">
+            <img src="media/ingredients.webp" alt="A VitaePro capsule and four groups of ingredients" loading="lazy">
+          </div>
+          <figcaption>
+            <ul role="list">
+              <li>Omega-3</li>
+              <li>Zinc + selenium</li>
+              <li>Vitamins D, B12 + folate</li>
+              <li>Plant extracts</li>
+            </ul>
+          </figcaption>
+        </figure>
+        <div class="science-list">
+          <details open><summary>Ingredient guide</summary><p>The ingredient guide will list what’s in a daily serving and the amount of each ingredient.</p></details>
+          <details><summary>Research library</summary><p>The research library will link to supporting sources so you can read what was studied and how it relates to the formula.</p></details>
+          <details><summary>Directions and label</summary><p>Use the directions and serving information on the final product label.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="stories">
+      <div class="section-head">
+        <div>
+          <div class="brand-label"><span class="brand-icon"><img src="reference/assets/vitaepro/community-icon.svg" alt="" width="34" height="36"></span><p class="eyebrow">Stories</p></div>
+          <h2>Life in <em>motion.</em></h2>
+        </div>
+        <p>Three ways to make a little more room in your day.</p>
+      </div>
+      <div class="stories">
+        <article><img src="media/morning.webp" alt="Coffee on a table" loading="lazy"><p class="eyebrow">Morning</p><h3>The first quiet minutes</h3><p>Have breakfast before opening your inbox, or drink your coffee by the window.</p></article>
+        <article><img src="media/customer.webp" alt="A man in sportswear holding a capsule" loading="lazy"><p class="eyebrow">Movement</p><h3>Take the long way home</h3><p>Choose a route that takes you past a park, down a quieter street, or along the water.</p></article>
+        <article><img src="media/landscape.webp" alt="Mountains reflected in a still lake" loading="lazy"><p class="eyebrow">Downtime</p><h3>Leave some space</h3><p>Trade a few minutes of scrolling for a chapter, a stretch, or a breath of fresh air.</p></article>
+      </div>
+    </section>
+
+    <section class="shop" id="shop">
+      <div class="wrap section shop-inner">
+        <div class="product-image"><img src="media/shop.webp" alt="A pack of VitaePro in a kitchen" loading="lazy"></div>
+        <div class="shop-copy">
+          <p class="eyebrow">Product concept</p><h2>VitaePro Daily</h2><p>A sample product and offer for the VitaePro storefront.</p>
+          <fieldset class="plans"><legend>Purchase option</legend>
+            <label><input type="radio" name="plan" value="once" checked><span>One-time purchase</span><strong>kr 399</strong></label>
+            <label><input type="radio" name="plan" value="monthly"><span>Monthly delivery</span><strong>kr 329</strong></label>
+          </fieldset>
+          <button class="button dark add" type="button" id="add-to-bag">Add to demo bag</button>
+          <p class="fine">Example pricing. Demo checkout.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section faq" id="faq">
+      <div><p class="eyebrow">FAQ</p><h2>Frequently asked <em>questions.</em></h2></div>
+      <div class="faq-list">
+        <details><summary>What is VitaePro Daily?</summary><p>It’s the sample product in this storefront concept. The final page can include the product’s verified formula, directions, and label.</p></details>
+        <details><summary>How does monthly delivery work?</summary><p>The demo lets you compare a single purchase with a monthly delivery option. The actual schedule, pricing, and terms will come from the final offer.</p></details>
+        <details><summary>Can I place an order here?</summary><p>This prototype lets you try the shopping flow through the demo bag. Orders and payments are disabled.</p></details>
+        <details><summary>Where do I find ingredients and directions?</summary><p>Visit <a href="#science">Ingredients and research</a> for the prototype’s ingredient and label section.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap footer-inner">
+    <div><a class="brand" href="#" aria-label="VitaePro home"><img src="reference/assets/vitaepro/logo-teal.svg" alt="" width="133" height="30"></a><p>Private website concept</p></div>
+    <nav aria-label="Footer"><a href="#routine">The routine</a><a href="#science">The science</a><a href="#stories">Stories</a><a href="#faq">FAQ</a><a href="blog.html">Blog</a><span class="cms-extra-pages"></span></nav>
+  </div></footer>
+
+  <dialog id="bag" aria-labelledby="bag-title"><div class="bag-layout">
+    <div class="bag-head"><h2 id="bag-title">Your bag</h2><form method="dialog"><button class="bag-close" aria-label="Close bag">×</button></form></div>
+    <div id="bag-items" class="bag-items"></div>
+    <div class="bag-footer"><p id="bag-total" hidden></p><button class="button dark" id="demo-checkout" type="button" hidden>Preview checkout</button><p id="checkout-message" class="fine" role="status"></p></div>
+  </div></dialog>
+<script id="cms-topics" type="application/json">{"morning":{"label":"Morning","title":"Start with something familiar.","text":"Make a little time for breakfast, a glass of water, or a quiet cup of coffee before the rest of the day begins.","image":"media/morning.webp","alt":"A cup of coffee on a breakfast table"},"movement":{"label":"Movement","title":"Find a little time outside.","text":"A walk after lunch or a longer route home can give you a change of scenery and a few minutes to yourself.","image":"media/movement.webp","alt":"A trail through a mountain landscape"},"downtime":{"label":"Downtime","title":"Give the day a softer ending.","text":"Put the phone away, open a book, or take in the last of the daylight before you call it a day.","image":"media/landscape.webp","alt":"Mountains reflected in a still lake"}}</script></body>
 </html>
