@@ -579,7 +579,9 @@ async function runPublish() {
   try {
     const files = await siteFiles(structuredClone(state));
     const result = await publishSite(currentSettings(), files, message => { const line = $('#publish-progress'); if (line) line.textContent = message; });
-    const link = '<a href="' + esc(liveSite()) + '" target="_blank" rel="noopener">Open the website</a>';
+    // A unique query string makes the browser fetch the new version instead of its cached copy.
+    const fresh = liveSite() + '?v=' + (result.commit ? result.commit.slice(0, 7) : Date.now());
+    const link = '<a href="' + esc(fresh) + '" target="_blank" rel="noopener">Open the website</a>';
     showDialog(result.changed ? 'Published' : 'Already up to date', '<p>' + (result.changed
       ? result.changed + (result.changed === 1 ? ' file was' : ' files were') + ' updated. The live website will show the changes in about a minute.'
       : 'The live website already matches your workspace. There was nothing new to publish.') + '</p><div class="row-actions">' + link + press('Close','close-dialog','primary') + '</div>');
