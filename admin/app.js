@@ -16,6 +16,8 @@ const icons = {
   mobile:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   expand:'<path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"/>',
   collapse:'<path d="M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5"/>',
+  undo:'<path d="M9 14 4 9l5-5 M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  redo:'<path d="m15 14 5-5-5-5 M20 9H10a6 6 0 0 0 0 12h3"/>',
   publish:'<path d="M12 19V7m-5 5 5-5 5 5 M5 4h14"/>',
 };
 const icon = name => '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
@@ -60,8 +62,56 @@ function updateStatus() {
   status.title = saveError;
 }
 
-function persist() {
+// Undo history: each entry is the workspace as it was before a change.
+// Quick edits to the same field are grouped into one step.
+const undoStack = [];
+const redoStack = [];
+const HISTORY_LIMIT = 60;
+let lastSaved = null;
+let editKey = '';
+let lastEditKey = '';
+let lastEditTime = 0;
+
+function updateHistoryButtons() {
+  const undoButton = $('#undo');
+  const redoButton = $('#redo');
+  if (undoButton) undoButton.disabled = !undoStack.length;
+  if (redoButton) redoButton.disabled = !redoStack.length;
+}
+
+function restore(from, to, label) {
+  if (!from.length || dialog.open || publishBusy || uploadBusy || !guardPost()) return;
+  to.push(lastSaved);
+  state = from.pop();
+  lastSaved = structuredClone(state);
+  postDirty = false;
+  if (!state.posts.some(item => item.id === postId)) postId = state.posts[0]?.id ?? '';
+  if (!state.pages.some(item => item.id === pageId)) pageId = 'home';
+  lastEditKey = '';
+  persist(false);
+  render();
+  notify(label);
+}
+
+const undo = () => restore(undoStack, redoStack, 'Change undone.');
+const redo = () => restore(redoStack, undoStack, 'Change redone.');
+
+function persist(record = true) {
   const snapshot = structuredClone(state);
+  if (record && lastSaved) {
+    const now = Date.now();
+    const grouped = editKey && editKey === lastEditKey && now - lastEditTime < 1200;
+    if (!grouped) {
+      undoStack.push(lastSaved);
+      if (undoStack.length > HISTORY_LIMIT) undoStack.shift();
+    }
+    redoStack.length = 0;
+    lastEditKey = editKey;
+    lastEditTime = now;
+  }
+  editKey = '';
+  lastSaved = snapshot;
+  updateHistoryButtons();
   pending++;
   updateStatus();
   saveQueue = saveQueue.then(async () => {
@@ -236,6 +286,7 @@ function render() {
   setupPreviewSize();
   refreshPreview();
   updateStatus();
+  updateHistoryButtons();
 }
 
 function showDialog(title, content) {
@@ -569,6 +620,16 @@ document.addEventListener('click', event => {
   if (button) actions[button.dataset.action]?.(button);
 });
 document.addEventListener('keydown', event => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z' && !event.target.matches('input:not([type=color]):not([type=range]), textarea')) {
+    event.preventDefault();
+    if (event.shiftKey) redo(); else undo();
+    return;
+  }
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'y' && !event.target.matches('input:not([type=color]), textarea')) {
+    event.preventDefault();
+    redo();
+    return;
+  }
   if (event.key === 'Escape' && fullscreen && !dialog.open) toggleFullscreen(false);
 });
 dialog.addEventListener('cancel', event => { if (uploadBusy || publishBusy) event.preventDefault(); });
@@ -619,6 +680,7 @@ main.addEventListener('input', event => {
     if (input.type === 'color') input.nextElementSibling.value = input.value.toUpperCase();
     updateSiteLabel();
   } else return;
+  editKey = input.form.id + ':' + input.name;
   refreshPreview(true);
   persist();
 });
@@ -627,6 +689,10 @@ $('#backup').innerHTML = icon('backup') + '<span>Workspace backup</span>';
 $('#backup').onclick = openBackup;
 $('#export').innerHTML = icon('export') + '<span>Download site</span>';
 $('#publish').innerHTML = icon('publish') + '<span>Publish</span>';
+$('#undo').innerHTML = icon('undo');
+$('#redo').innerHTML = icon('redo');
+$('#undo').onclick = undo;
+$('#redo').onclick = redo;
 $('#publish').onclick = confirmPublish;
 $('#export').onclick = async event => {
   const button = event.currentTarget;
@@ -684,6 +750,7 @@ await unlock();
 try {
   database = await openWorkspace();
   ({state, revision} = await readWorkspace(database));
+  lastSaved = structuredClone(state);
   postId = state.posts[0]?.id ?? '';
   render();
 } catch {
