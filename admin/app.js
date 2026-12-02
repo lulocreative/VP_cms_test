@@ -1,6 +1,7 @@
 import { groups as landingGroups, landingImageKeys } from './reference/render.js';
 import { dateLabel, esc, fonts, published, renderSite, seed, slugify } from './site.js';
-import { download, exportSite, fileSize, openWorkspace, optimizeImage, parseBackup, readWorkspace, saveWorkspace } from './storage.js';
+import { download, exportSite, fileSize, openWorkspace, optimizeImage, parseBackup, readWorkspace, saveWorkspace, siteFiles } from './storage.js';
+import { loadPublishSettings, publishSite, savePublishSettings } from './publish.js';
 
 const icons = {
   pages:'<path d="M7 3h8l4 4v14H7z M15 3v5h4 M10 12h6 M10 16h6"/>',
@@ -13,6 +14,7 @@ const icons = {
   upload:'<path d="M12 16V4m-4 4 4-4 4 4 M5 15v5h14v-5"/>',
   desktop:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
   mobile:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  publish:'<path d="M12 19V7m-5 5 5-5 5 5 M5 4h14"/>',
 };
 const icon = name => '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
 const $ = selector => document.querySelector(selector);
@@ -448,6 +450,59 @@ function changeDevice(mobileView) {
   for (const button of main.querySelectorAll('.segmented button')) button.setAttribute('aria-pressed', String(button.dataset.action === (mobile ? 'mobile' : 'desktop')));
 }
 
+let publishBusy = false;
+const liveSite = () => new URL('../', location.href).href;
+
+function publishSettings(thenPublish) {
+  const settings = loadPublishSettings();
+  showDialog('GitHub publishing', '<form id="publish-settings-form"><p class="note" style="margin-bottom:13px">Publishing commits the website files to GitHub. GitHub Pages then updates the live site. The token is saved in this browser only.</p>' +
+    field('Repository','repo',settings.repo,{max:140,required:true,hint:'owner/name'}) +
+    field('Branch','branch',settings.branch,{max:100,required:true}) +
+    '<label class="field"><span>Access token</span><input name="token" type="password" autocomplete="off" placeholder="' + (settings.token ? 'Saved. Leave blank to keep it' : 'github_pat_…') + '"' + (settings.token ? '' : ' required') + ' aria-describedby="hint-token"><small id="hint-token">Create a fine-grained token on GitHub (Settings → Developer settings → Personal access tokens) with access to only this repository and Contents: Read and write.</small></label>' +
+    '<div class="row-actions">' + (settings.token ? press('Forget token','forget-token','text-button') : '') + cancel() + '<button class="primary" type="submit">' + (thenPublish ? 'Save & publish' : 'Save') + '</button></div></form>');
+  $('#publish-settings-form').onsubmit = event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const next = { repo: form.elements.repo.value.trim(), branch: form.elements.branch.value.trim(), token: form.elements.token.value.trim() || settings.token };
+    if (!/^[\w.-]+\/[\w.-]+$/.test(next.repo)) { notify('Enter the repository as owner/name.'); return; }
+    if (!next.branch || !next.token) { notify('Enter a branch and an access token.'); return; }
+    if (!savePublishSettings(next)) notify('This browser could not save the settings, so they last until you close the page.');
+    sessionSettings = next;
+    if (thenPublish) confirmPublish();
+    else { dialog.close(); notify('GitHub settings saved.'); }
+  };
+}
+
+let sessionSettings = null;
+const currentSettings = () => sessionSettings ?? loadPublishSettings();
+
+function confirmPublish() {
+  const settings = currentSettings();
+  if (!settings.token) { publishSettings(true); return; }
+  showDialog('Publish the website?', '<p>Your pages, published blog posts, styles and images will go live at <a href="' + esc(liveSite()) + '" target="_blank" rel="noopener">' + esc(liveSite()) + '</a> in about a minute.' + (postDirty ? ' Unsaved post edits are not included.' : '') + '</p><p class="note" style="margin-top:9px">Publishing to ' + esc(settings.repo) + ' · ' + esc(settings.branch) + '</p><div class="row-actions">' +
+    press('GitHub settings','publish-settings','text-button') + cancel() + press('Publish','run-publish','primary','publish') + '</div>');
+}
+
+async function runPublish() {
+  if (publishBusy) return;
+  publishBusy = true;
+  $('#publish').disabled = true;
+  showDialog('Publishing…', '<p id="publish-progress" role="status">Preparing the website…</p>');
+  try {
+    const files = await siteFiles(structuredClone(state));
+    const result = await publishSite(currentSettings(), files, message => { const line = $('#publish-progress'); if (line) line.textContent = message; });
+    const link = '<a href="' + esc(liveSite()) + '" target="_blank" rel="noopener">Open the website</a>';
+    showDialog(result.changed ? 'Published' : 'Already up to date', '<p>' + (result.changed
+      ? result.changed + (result.changed === 1 ? ' file was' : ' files were') + ' updated. The live website will show the changes in about a minute.'
+      : 'The live website already matches your workspace. There was nothing new to publish.') + '</p><div class="row-actions">' + link + press('Close','close-dialog','primary') + '</div>');
+  } catch (error) {
+    showDialog('Couldn’t publish', '<p>' + esc(error.message) + '</p><div class="row-actions">' + press('GitHub settings','publish-settings','text-button') + press('Close','close-dialog','primary') + '</div>');
+  } finally {
+    publishBusy = false;
+    $('#publish').disabled = false;
+  }
+}
+
 const actions = {
   'new-page': () => setPageSettings(true),
   'page-settings': () => setPageSettings(false),
@@ -473,7 +528,16 @@ const actions = {
   }),
   desktop: () => changeDevice(false),
   mobile: () => changeDevice(true),
-  'close-dialog': () => { if (!uploadBusy) dialog.close(); },
+  'close-dialog': () => { if (!uploadBusy && !publishBusy) dialog.close(); },
+  'publish-settings': () => publishSettings(true),
+  'run-publish': runPublish,
+  'forget-token': () => {
+    const settings = { ...currentSettings(), token: '' };
+    savePublishSettings(settings);
+    sessionSettings = settings;
+    dialog.close();
+    notify('Token removed from this browser.');
+  },
   'restore-backup': restoreBackup,
   'download-backup': () => {
     const backup = JSON.stringify({ version:1,state });
@@ -487,7 +551,7 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button[data-action]');
   if (button) actions[button.dataset.action]?.(button);
 });
-dialog.addEventListener('cancel', event => { if (uploadBusy) event.preventDefault(); });
+dialog.addEventListener('cancel', event => { if (uploadBusy || publishBusy) event.preventDefault(); });
 navigation.addEventListener('click', event => {
   const next = event.target.closest('[data-section]')?.dataset.section;
   if (!next || next === section || !guardPost()) return;
@@ -542,6 +606,8 @@ main.addEventListener('input', event => {
 $('#backup').innerHTML = icon('backup') + '<span>Workspace backup</span>';
 $('#backup').onclick = openBackup;
 $('#export').innerHTML = icon('export') + '<span>Download site</span>';
+$('#publish').innerHTML = icon('publish') + '<span>Publish</span>';
+$('#publish').onclick = confirmPublish;
 $('#export').onclick = async event => {
   const button = event.currentTarget;
   button.disabled = true;
@@ -603,6 +669,7 @@ try {
 } catch {
   status.textContent = 'Storage unavailable';
   $('#export').disabled = true;
+  $('#publish').disabled = true;
   $('#backup').disabled = true;
   main.innerHTML = '<div class="panel empty">VP CMS could not open browser storage. Enable site storage and reload to edit your website.</div>';
 }

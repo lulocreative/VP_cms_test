@@ -79,6 +79,10 @@ export function download(blob, name) {
 }
 
 export async function exportSite(state) {
+  return zip(await siteFiles(state));
+}
+
+export async function siteFiles(state) {
   const files = new Map();
   for (const page of state.pages) files.set(pagePath(page), renderSite(state, 'page', page));
   files.set('blog.html', renderSite(state, 'blog'));
@@ -96,7 +100,7 @@ export async function exportSite(state) {
     if (!response.ok) throw new Error('Could not include ' + asset.name + ' in the export.');
     files.set('media/' + asset.id + '.webp', new Uint8Array(await response.arrayBuffer()));
   })]);
-  return zip(files);
+  return files;
 }
 
 const crcTable = Array.from({ length: 256 }, (_, value) => {
