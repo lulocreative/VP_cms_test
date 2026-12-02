@@ -14,6 +14,8 @@ const icons = {
   upload:'<path d="M12 16V4m-4 4 4-4 4 4 M5 15v5h14v-5"/>',
   desktop:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
   mobile:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  expand:'<path d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5"/>',
+  collapse:'<path d="M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5"/>',
   publish:'<path d="M12 19V7m-5 5 5-5 5 5 M5 4h14"/>',
 };
 const icon = name => '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
@@ -37,6 +39,7 @@ let section = 'pages';
 let pageId = 'home';
 let postId = '';
 let mobile = false;
+let fullscreen = false;
 let contentGroup = 'hero';
 let previewObserver;
 let toastTimer;
@@ -102,7 +105,21 @@ function imageRow(asset, fallback = 'No image selected') {
 }
 
 function previewPanel() {
-  return '<section class="panel preview-panel" aria-labelledby="preview-title"><div class="panel-head"><h2 id="preview-title">Live preview</h2><div class="preview-actions"><div class="segmented" aria-label="Preview width"><button type="button" data-action="desktop" aria-label="Desktop preview" aria-pressed="' + !mobile + '">' + icon('desktop') + '</button><button type="button" data-action="mobile" aria-label="Mobile preview" aria-pressed="' + mobile + '">' + icon('mobile') + '</button></div></div></div><div class="frame-wrap' + (mobile ? ' mobile' : '') + '"><iframe id="preview" title="Website preview" sandbox="allow-scripts allow-same-origin"></iframe></div></section>';
+  return '<section class="panel preview-panel' + (fullscreen ? ' fullscreen' : '') + '" aria-labelledby="preview-title"><div class="panel-head"><h2 id="preview-title">Live preview</h2><div class="preview-actions"><div class="segmented" aria-label="Preview width"><button type="button" data-action="desktop" aria-label="Desktop preview" aria-pressed="' + !mobile + '">' + icon('desktop') + '</button><button type="button" data-action="mobile" aria-label="Mobile preview" aria-pressed="' + mobile + '">' + icon('mobile') + '</button></div>' + fullscreenButton() + '</div></div><div class="frame-wrap' + (mobile ? ' mobile' : '') + '"><iframe id="preview" title="Website preview" sandbox="allow-scripts allow-same-origin"></iframe></div></section>';
+}
+
+function fullscreenButton() {
+  return '<button type="button" class="icon-button" data-action="fullscreen" aria-pressed="' + fullscreen + '" aria-label="' + (fullscreen ? 'Exit full screen' : 'Full screen preview') + '" title="' + (fullscreen ? 'Exit full screen (Esc)' : 'Full screen preview') + '">' + icon(fullscreen ? 'collapse' : 'expand') + '</button>';
+}
+
+function toggleFullscreen(value = !fullscreen) {
+  fullscreen = value;
+  const panel = $('.preview-panel');
+  panel?.classList.toggle('fullscreen', fullscreen);
+  panel?.querySelector('[data-action=fullscreen]')?.replaceWith(Object.assign(document.createElement('template'), { innerHTML: fullscreenButton() }).content);
+  document.body.classList.toggle('preview-open', fullscreen);
+  setupPreviewSize();
+  panel?.querySelector('[data-action=fullscreen]')?.focus();
 }
 
 function refreshPreview(debounce = false) {
@@ -214,6 +231,8 @@ function render() {
   $('#breadcrumb').textContent = sections[section];
   updateSiteLabel();
   main.innerHTML = renderers[section]();
+  if (!$('.preview-panel')) fullscreen = false;
+  document.body.classList.toggle('preview-open', fullscreen);
   setupPreviewSize();
   refreshPreview();
   updateStatus();
@@ -429,7 +448,7 @@ function setupPreviewSize() {
   const frame = $('#preview');
   if (!wrap) return;
   const resize = () => {
-    if (mobile) {
+    if (mobile || fullscreen) {
       frame.style.cssText = '';
       return;
     }
@@ -523,6 +542,7 @@ const actions = {
     render();
     notify('Styles reset.');
   }),
+  fullscreen: () => toggleFullscreen(),
   desktop: () => changeDevice(false),
   mobile: () => changeDevice(true),
   'close-dialog': () => { if (!uploadBusy && !publishBusy) dialog.close(); },
@@ -547,6 +567,9 @@ const actions = {
 document.addEventListener('click', event => {
   const button = event.target.closest('button[data-action]');
   if (button) actions[button.dataset.action]?.(button);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && fullscreen && !dialog.open) toggleFullscreen(false);
 });
 dialog.addEventListener('cancel', event => { if (uploadBusy || publishBusy) event.preventDefault(); });
 navigation.addEventListener('click', event => {
